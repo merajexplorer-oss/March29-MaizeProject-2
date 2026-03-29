@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Maize Stage Result + AR View</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- <model-viewer> scripts -->
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <script nomodule src="https://unpkg.com/@google/model-viewer/dist/model-viewer-legacy.js"></script>
+  <script src="https://unpkg.com/@webcomponents/webcomponentsjs@2.1.3/webcomponents-loader.js"></script>
+  <script src="https://unpkg.com/intersection-observer@0.5.1/intersection-observer.js"></script>
+  <script src="https://unpkg.com/resize-observer-polyfill@1.5.0/dist/ResizeObserver.js"></script>
+  <script src="https://unpkg.com/focus-visible@5.0.2/dist/focus-visible.js" defer></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+    }
+    h1 { color: #2f6627; }
+    .stage { font-size: 1.5em; color: #0b6623; margin-top: 15px; }
+    .ar-button {
+      margin-top: 25px;
+      background-color: #2e7d32;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .ar-button:hover { background-color: #1b5e20; }
+  </style>
+</head>
+<body>
+  <h1>🌽 Maize Growth Stage Result</h1>
+  <div class="stage" id="stageText"></div>
+
+  <!-- AR Launch Button -->
+  <button class="ar-button" id="ar-link">🔍 View in 3D AR</button>
+
+  <script>
+    // --- GET STAGE FROM URL ---
+    const params = new URLSearchParams(window.location.search);
+    const stage = decodeURIComponent(params.get("stage") || "");
+    const stageDiv = document.getElementById("stageText");
+    const arButton = document.getElementById("ar-link");
+
+    if (stage) {
+      stageDiv.textContent = "Predicted Stage: " + stage;
+    } else {
+      stageDiv.textContent = "No stage data received.";
+    }
+
+    // --- DEVICE DETECTION ---
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+    // --- AR MODELS FOR EACH STAGE ---
+    const stageModels = {
+      "Stage 1 🌱": {
+        glb: "https://raw.githubusercontent.com/merajexplorer-oss/March10-2026-MaizeProject-AR3dModels/main/Stage1.glb",
+        usdz: "https://raw.githubusercontent.com/merajexplorer-oss/March10-2026-MaizeProject-AR3dModels/main/Stage1.usdz"
+      },
+      "Stage 2 🌿": {
+        glb: "https://raw.githubusercontent.com/merajexplorer-oss/March10-2026-MaizeProject-AR3dModels/main/Stage2.glb",
+        usdz: "https://raw.githubusercontent.com/merajexplorer-oss/March10-2026-MaizeProject-AR3dModels/main/Stage2.usdz"
+      },
+      "Stage 3 🌾": {
+        glb: "https://raw.githubusercontent.com/merajexplorer-oss/March10-2026-MaizeProject-AR3dModels/main/Stage3.glb",
+        usdz: "https://raw.githubusercontent.com/merajexplorer-oss/March10-2026-MaizeProject-AR3dModels/main/Stage3.usdz"
+      },
+      "Stage 4 🌻": {
+        glb: "https://raw.githubusercontent.com/merajexplorer-oss/March10-2026-MaizeProject-AR3dModels/main/Stage4.glb",
+        usdz: "https://raw.githubusercontent.com/merajexplorer-oss/March10-2026-MaizeProject-AR3dModels/main/Stage4.usdz"
+      },
+      "Stage 5 🍃": {
+        glb: "https://raw.githubusercontent.com/merajexplorer-oss/March10-2026-MaizeProject-AR3dModels/main/Stage5.glb",
+        usdz: "https://raw.githubusercontent.com/merajexplorer-oss/March10-2026-MaizeProject-AR3dModels/main/Stage5.usdz"
+      }
+    };
+
+    // --- SELECT MODEL ---
+    const selectedModel = stageModels[stage] || null;
+
+    // --- INTENT URL FOR ANDROID ---
+    const androidIntentURL = selectedModel ? 
+      `intent://arvr.google.com/scene-viewer/1.2?file=${selectedModel.glb}&title=Maize+${encodeURIComponent(stage)}&mode=ar_only#Intent;scheme=https;package=com.google.android.googlequicksearchbox;S.browser_fallback_url=https://arvr.google.com/scene-viewer?file=${selectedModel.glb}&title=Maize+${encodeURIComponent(stage)}&mode=ar_only;end;`
+      : null;
+
+    // --- BUTTON CLICK ---
+    arButton.addEventListener("click", () => {
+      if (!selectedModel) return alert("No AR model found for this stage!");
+      if (isIOS) {
+        window.location.href = selectedModel.usdz;
+      } else {
+        window.location.href = androidIntentURL;
+      }
+    });
+  </script>
+</body>
+</html>
